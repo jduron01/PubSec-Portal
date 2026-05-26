@@ -1,11 +1,10 @@
 package com.larst.portal.mapper;
 
-import org.springframework.stereotype.Component;
-
 import com.larst.portal.dto.RequestGetDto;
+import com.larst.portal.dto.UserGetDto;
 import com.larst.portal.models.Request;
+import com.larst.portal.models.User;
 
-@Component
 public class Mapper {
 
     public static RequestGetDto mapToRequestGetDto(Request request) {
@@ -14,7 +13,19 @@ public class Mapper {
             request.getCategory().name(),
             request.getSubject(),
             request.getDescription(),
-            request.getStatus().name()
+            request.getStatus().name(),
+            request.getPriority(),
+            request.getSubmittedAt()
+        );
+    }
+
+    public static UserGetDto mapToUserGetDto(User user) {
+        return new UserGetDto(
+            user.getEmail(),
+            user.getFullName(),
+            user.getPhoneNumber(),
+            user.getIsActive(),
+            user.getCreatedAt()
         );
     }
 

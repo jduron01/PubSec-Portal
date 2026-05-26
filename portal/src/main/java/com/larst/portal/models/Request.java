@@ -127,6 +127,18 @@ public class Request {
         return isDeleted;
     }
 
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
+    }
+
     public void setReferenceNumber(String referenceNumber) {
         this.referenceNumber = referenceNumber;
     }
@@ -153,6 +165,10 @@ public class Request {
 
     public void setIsDeleted(boolean isDeleted) {
         this.isDeleted = isDeleted;
+    }
+
+    public void setResolvedAt(Instant resolvedAt) {
+        this.resolvedAt = resolvedAt;
     }
 
     @Override

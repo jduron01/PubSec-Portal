@@ -1,5 +1,7 @@
 package com.larst.portal.dto;
 
+import java.time.Instant;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class RequestGetDto {
@@ -19,12 +21,24 @@ public class RequestGetDto {
     @JsonProperty("status")
     private String status;
 
-    public RequestGetDto(String referenceNumber, String category, String subject, String description, String status) {
+    @JsonProperty("priority")
+    private short priority;
+
+    @JsonProperty("submitted_at")
+    private Instant submittedAt;
+
+    public RequestGetDto() {
+        
+    }
+
+    public RequestGetDto(String referenceNumber, String category, String subject, String description, String status, short priority, Instant submittedAt) {
         this.referenceNumber = referenceNumber;
         this.category = category;
         this.subject = subject;
         this.description = description;
         this.status = status;
+        this.priority = priority;
+        this.submittedAt = submittedAt;
     }
 
     public String getReferenceNumber() {
@@ -45,6 +59,14 @@ public class RequestGetDto {
 
     public String getStatus() {
         return status;
+    }
+
+    public short getPriority() {
+        return priority;
+    }
+
+    public Instant getSubmittedAt() {
+        return submittedAt;
     }
 
 }
