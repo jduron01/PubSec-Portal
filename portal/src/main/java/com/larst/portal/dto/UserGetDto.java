@@ -15,6 +15,9 @@ public class UserGetDto {
     @JsonProperty("phone_number")
     private String phoneNumber;
 
+    @JsonProperty("role")
+    private String role;
+
     @JsonProperty("is_active")
     private boolean isActive;
 
@@ -25,10 +28,11 @@ public class UserGetDto {
 
     }
 
-    public UserGetDto(String email, String fullName, String phoneNumber, boolean isActive, Instant createdAt) {
+    public UserGetDto(String email, String fullName, String phoneNumber, String role, boolean isActive, Instant createdAt) {
         this.email = email;
         this.fullName = fullName;
         this.phoneNumber = phoneNumber;
+        this.role = role;
         this.isActive = isActive;
         this.createdAt = createdAt;
     }
@@ -43,6 +47,10 @@ public class UserGetDto {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public String getRole() {
+        return role;
     }
 
     public boolean getIsActive() {

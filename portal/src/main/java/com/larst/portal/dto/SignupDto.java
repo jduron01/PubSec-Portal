@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public class UserPostDto {
+public class SignupDto {
 
     @NotBlank
     @Email
@@ -26,11 +26,11 @@ public class UserPostDto {
     @JsonProperty("phone_number")
     private String phoneNumber;
 
-    public UserPostDto() {
+    public SignupDto() {
 
     }
 
-    public UserPostDto(String email, String password, String fullName, String phoneNumber) {
+    public SignupDto(String email, String password, String fullName, String phoneNumber) {
         this.email = email;
         this.password = password;
         this.fullName = fullName;

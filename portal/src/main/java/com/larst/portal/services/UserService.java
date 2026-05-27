@@ -3,16 +3,18 @@ package com.larst.portal.services;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.larst.portal.dto.UserGetDto;
 import com.larst.portal.dto.UserPatchDto;
-import com.larst.portal.dto.UserPostDto;
 import com.larst.portal.enums.UserRole;
 import com.larst.portal.exceptions.InvalidEnumValueException;
 import com.larst.portal.exceptions.ResourceNotFoundException;
+import com.larst.portal.exceptions.UserAlreadyExistsException;
+import com.larst.portal.exceptions.UserNotAuthorizedException;
 import com.larst.portal.mapper.Mapper;
 import com.larst.portal.models.User;
 import com.larst.portal.repositories.UserRepository;
@@ -24,7 +26,7 @@ public class UserService {
     private UserRepository userRepository;
 
     @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private PasswordEncoder passwordEncoder;
 
     public List<UserGetDto> getAllUsers() {
         return userRepository.findAll()
@@ -46,29 +48,33 @@ public class UserService {
     }
 
     @Transactional
-    public UserGetDto createUser(UserPostDto dto) {
-        String passwordHash = passwordEncoder.encode(dto.getPassword());
-        User user = new User(
-            dto.getEmail(),
-            passwordHash,
-            dto.getFullName(),
-            dto.getPhoneNumber()
-        );
-        return Mapper.mapToUserGetDto(userRepository.save(user));
-    }
-
-    @Transactional
     public UserGetDto updateUser(Long userId, UserPatchDto dto) {
+        User currentUser = (User) SecurityContextHolder.getContext()
+            .getAuthentication()
+            .getPrincipal();
+
+        if (!currentUser.getId().equals(userId) && currentUser.getRole() != UserRole.ADMIN) {
+            throw new UserNotAuthorizedException("You are not authorized to update this user");
+        }
+
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-            user.setEmail(dto.getEmail());
+            if (userRepository.existsByEmail(dto.getEmail())) {
+                throw new UserAlreadyExistsException("User already exists with email: " + dto.getEmail());
+            }
+
+            user.setUsername(dto.getEmail());
         }
 
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             String passwordHash = passwordEncoder.encode(dto.getPassword());
-            user.setPasswordHash(passwordHash);
+            user.setPassword(passwordHash);
+        }
+
+        if (dto.getFullName() != null && !dto.getFullName().isBlank()) {
+            user.setFullName(dto.getFullName());
         }
 
         if (dto.getPhoneNumber() != null && !dto.getPhoneNumber().isBlank()) {
@@ -92,6 +98,14 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long userId) {
+        User currentUser = (User) SecurityContextHolder.getContext()
+            .getAuthentication()
+            .getPrincipal();
+
+        if (!currentUser.getId().equals(userId) && currentUser.getRole() != UserRole.ADMIN) {
+            throw new UserNotAuthorizedException("You are not authorized to delete this user");
+        }
+
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
         user.setIsActive(false);

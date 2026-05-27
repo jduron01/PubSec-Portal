@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.larst.portal.dto.RequestGetDto;
@@ -40,8 +39,8 @@ public class RequestController {
     }
 
     @PostMapping
-    public ResponseEntity<RequestGetDto> postRequest(@RequestParam Long userId, @Valid @RequestBody RequestPostDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(requestService.createRequest(userId, dto));
+    public ResponseEntity<RequestGetDto> postRequest(@Valid @RequestBody RequestPostDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(requestService.createRequest(dto));
     }
 
     @PatchMapping("/{requestId}")
