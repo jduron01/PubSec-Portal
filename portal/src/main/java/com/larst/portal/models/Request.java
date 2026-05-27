@@ -4,7 +4,9 @@ import java.time.Instant;
 import java.util.Objects;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcType;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
 
 import com.larst.portal.enums.RequestCategory;
 import com.larst.portal.enums.RequestStatus;
@@ -43,6 +45,7 @@ public class Request {
     private User assignedStaff = null;
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(name = "category", nullable = false)
     private RequestCategory category;
 
@@ -53,6 +56,7 @@ public class Request {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(name = "status", nullable = false)
     private RequestStatus status = RequestStatus.SUBMITTED;
 
@@ -127,6 +131,18 @@ public class Request {
         return isDeleted;
     }
 
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
+    }
+
     public void setReferenceNumber(String referenceNumber) {
         this.referenceNumber = referenceNumber;
     }
@@ -153,6 +169,10 @@ public class Request {
 
     public void setIsDeleted(boolean isDeleted) {
         this.isDeleted = isDeleted;
+    }
+
+    public void setResolvedAt(Instant resolvedAt) {
+        this.resolvedAt = resolvedAt;
     }
 
     @Override

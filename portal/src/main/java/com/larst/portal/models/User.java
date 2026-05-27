@@ -1,10 +1,17 @@
 package com.larst.portal.models;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcType;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import com.larst.portal.enums.UserRole;
 
@@ -19,7 +26,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "users")
-public class User {
+public class User implements UserDetails {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,6 +45,7 @@ public class User {
     private String phoneNumber = "";
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
     @Column(name = "role", nullable = false)
     private UserRole role = UserRole.RESIDENT;
 
@@ -56,19 +64,24 @@ public class User {
 
     }
 
-    public User(String email, String passwordHash, String fullName, String phoneNumber) {
+    public User(String email, String fullName, String phoneNumber) {
         this.email = email;
-        this.passwordHash = passwordHash;
         this.fullName = fullName;
         this.phoneNumber = phoneNumber;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
-    public String getEmail() {
+    @Override
+    public String getUsername() {
         return email;
+    }
+
+    @Override
+    public String getPassword() {
+        return passwordHash;
     }
 
     public String getFullName() {
@@ -87,8 +100,25 @@ public class User {
         return isActive;
     }
 
-    public void setEmail(String email) {
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    public void setUsername(String email) {
         this.email = email;
+    }
+
+    public void setPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public void setFullName(String fullName) {
@@ -105,6 +135,11 @@ public class User {
 
     public void setIsActive(boolean isActive) {
         this.isActive = isActive;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return isActive;
     }
 
     @Override

@@ -18,6 +18,10 @@ public class RequestPostDto {
     @JsonProperty("description")
     private String description;
 
+    public RequestPostDto() {
+        
+    }
+
     public RequestPostDto(String category, String subject, String description) {
         this.category = category;
         this.subject = subject;
